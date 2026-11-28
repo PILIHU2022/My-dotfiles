@@ -115,6 +115,7 @@ sudo stow -d . -t / --no-folding etc
 | [tailscale-mihomo-fakeip-conflict.md](docs/tailscale-mihomo-fakeip-conflict.md) | Tailscale 与 mihomo（TUN/fake-ip）冲突的排查与修复 |
 | [easytier-setup.md](docs/easytier-setup.md) | EasyTier 安装、组网配置、无 TUN/有 TUN 模式与排障 |
 | [rime-cloud.md](docs/rime-cloud.md) | Rime 云拼音：Stow 部署、自动安装、配置与隐私边界 |
+| [apple-music-storefront-redirect.md](docs/apple-music-storefront-redirect.md) | Apple Music 网页版跳 /us、/cn 与播放报错的根因和修复 |
 | [systemd-units-review-and-modularization.md](docs/systemd-units-review-and-modularization.md) | systemd user unit 审查与启动模块化 |
 | [tmux-configuration.md](docs/tmux-configuration.md) | tmux 键位、复制模式、会话操作与 Catppuccin Mocha 主题 |
 | [tmux-keybindings.md](docs/tmux-keybindings.md) | tmux 按键详细说明：操作步骤、后续切换与会话树重命名 |

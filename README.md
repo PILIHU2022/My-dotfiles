@@ -12,6 +12,7 @@
 | `audiosnoop` | `~/.config/audiosnoop` + `~/.local/bin` + `~/.config/systemd/user` | 声音播放审计：记录哪个软件在什么时候响了（含用户服务） |
 | `Code` | `~/.config/Code` | VS Code 用户设置 |
 | `dunst` | `~/.config/dunst` | dunst 通知守护配置（含备份主题） |
+| `easytier` | `~/.config/easytier` + `~/.config/systemd/user` | EasyTier P2P 组网示例配置与用户级服务（真实网络密码不入库） |
 | `electron` | `~/.config` | Electron 应用通用启动参数 |
 | `etc` | `/etc` | 系统级配置（`doas.conf`、`pacman.conf`、`paru.conf`、风扇曲线与 `fancontrol.service` 等），需要 root 权限部署 |
 | `fastfetch` | `~/.config/fastfetch` | fastfetch 系统信息展示 |
@@ -30,6 +31,7 @@
 | `pinentry` | `~/.config/pinentry` + `~/.local/bin` | 把 GPG/SSH 弹窗里的机器标识替换成可读名称 |
 | `qt6ct` | `~/.config/qt6ct` | Qt6 主题设置 |
 | `ranger` | `~/.config/ranger` | ranger 文件管理器 |
+| `rime` | `~/.local/share/fcitx5/rime` | 雾凇拼音配置与 rime-cloud 云拼音（搜狗/百度云候选，跟随上游最新提交） |
 | `rofi` | `~/.config/rofi` | rofi 启动器与脚本 |
 | `satty` | `~/.config/satty` | satty 截图标注工具 |
 | `starship` | `~/.config` | starship 提示符 |
@@ -51,6 +53,9 @@
 - `docs/` 是**文档目录**，不参与 stow，见下方索引。
 - `zi-deprecated/` 下的 zsh 插件是 submodule，克隆后需执行
   `git submodule update --init --recursive` 才会出现内容。
+- `rime-cloud` 不固定上游 commit。仓库内是最近一次从上游 `master` 同步的快照；
+  运行 `Scripts/update-rime-cloud` 会解析最新提交并更新插件文件。日常 Stow
+  直接使用该快照，不联网。
 
 ## Stow 用法
 
@@ -69,6 +74,18 @@ stow -d . -t ~ -D <package>
 # 一次处理多个包
 stow -d . -t ~ --restow aria2 kitty waybar zsh
 ```
+
+`rime` 包带自动部署步骤。使用仓库根目录的包装器时，Stow 成功后会运行
+`Scripts/rime-cloud-install`（`rime_deployer --build`，并在 fcitx5 运行时重载）：
+
+```bash
+./stow -d . -t ~ -n -v rime   # 预览
+./stow -d . -t ~ rime         # 建链接 + 自动部署
+```
+
+GNU Stow 本身没有 post-stow hook；如果直接使用 `/usr/bin/stow`，链接仍会建好，
+但需要加 `--no-folding`（避免 Rime 把 `build/` 写回仓库）并手动运行一次
+`Scripts/rime-cloud-install --target ~`。详见 [rime-cloud.md](docs/rime-cloud.md)。
 
 系统级包（`etc/`、`mihomo/`）的目标目录是 `/`，需要 root 且建议先 `--simulate` 预览：
 
@@ -97,6 +114,8 @@ sudo stow -d . -t / --no-folding etc
 | [audiosnoop-sound-attribution.md](docs/audiosnoop-sound-attribution.md) | 声音播放审计：定位陌生音效的来源（原理、数据模型、排查剧本） |
 | [stow-mihomo-management.md](docs/stow-mihomo-management.md) | 用 GNU Stow 管理 mihomo 配置的可行性与方案 |
 | [tailscale-mihomo-fakeip-conflict.md](docs/tailscale-mihomo-fakeip-conflict.md) | Tailscale 与 mihomo（TUN/fake-ip）冲突的排查与修复 |
+| [easytier-setup.md](docs/easytier-setup.md) | EasyTier 安装、组网配置、无 TUN/有 TUN 模式与排障 |
+| [rime-cloud.md](docs/rime-cloud.md) | Rime 云拼音：Stow 部署、自动安装、配置与隐私边界 |
 | [systemd-units-review-and-modularization.md](docs/systemd-units-review-and-modularization.md) | systemd user unit 审查与启动模块化 |
 | [tmux-configuration.md](docs/tmux-configuration.md) | tmux 键位、复制模式、会话操作与 Catppuccin Mocha 主题 |
 | [tmux-keybindings.md](docs/tmux-keybindings.md) | tmux 按键详细说明：操作步骤、后续切换与会话树重命名 |

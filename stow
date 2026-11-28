@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REAL_STOW="${STOW_BIN:-/usr/bin/stow}"
+
+if [[ ! -x "$REAL_STOW" ]]; then
+  REAL_STOW="$(command -v stow || true)"
+  if [[ -z "$REAL_STOW" || "$REAL_STOW" == "$REPO/stow" ]]; then
+    echo "error: GNU Stow not found; install it or set STOW_BIN" >&2
+    exit 1
+  fi
+fi
+
+target="$PWD"
+simulate=0
+delete=0
+has_rime=0
+no_folding=0
+args=("$@")
+
+for ((i = 0; i < ${#args[@]}; i++)); do
+  arg="${args[i]}"
+  case "$arg" in
+    -t|--target)
+      if (( i + 1 < ${#args[@]} )); then
+        target="${args[i + 1]}"
+        i=$((i + 1))
+      fi
+      ;;
+    --target=*)
+      target="${arg#--target=}"
+      ;;
+    -n|--simulate)
+      simulate=1
+      ;;
+    -D|--delete)
+      delete=1
+      ;;
+    --no-folding)
+      no_folding=1
+      ;;
+    -d|--dir|--ignore|--exclude|--override|--defer)
+      i=$((i + 1))
+      ;;
+    rime|rime/)
+      has_rime=1
+      ;;
+  esac
+done
+
+target="${target/#\~/$HOME}"
+
+stow_args=("$@")
+if (( has_rime == 1 && no_folding == 0 )); then
+  stow_args+=(--no-folding)
+fi
+
+"$REAL_STOW" "${stow_args[@]}"
+
+if (( simulate == 0 && delete == 0 && has_rime == 1 )); then
+  "$REPO/Scripts/rime-cloud-install" --target "$target"
+fi

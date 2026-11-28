@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+DEST="$REPO/rime/.local/share/fcitx5/rime/lua"
+API="https://api.github.com/repos/xiaobili/rime-cloud/commits/master"
+DRY_RUN=0
+
+usage() {
+  cat <<'USAGE'
+Usage: Scripts/update-rime-cloud [--dry-run]
+
+Resolve the latest xiaobili/rime-cloud master commit and synchronize the
+vendored Lua plugin into rime/.local/share/fcitx5/rime/lua.
+
+This updates plugin files only. Review rime_ice.custom.yaml manually if the
+upstream configuration contract changes.
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run|-n)
+      DRY_RUN=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "error: unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+for command in curl tar; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "error: $command is required" >&2
+    exit 1
+  fi
+done
+
+sha="$(curl -fsSL "$API" | sed -n 's/^  "sha": "\([0-9a-f]\{40\}\)",$/\1/p' | head -n 1)"
+if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "error: could not resolve the latest upstream commit" >&2
+  exit 1
+fi
+
+echo "rime-cloud: upstream master HEAD is $sha"
+
+if (( DRY_RUN )); then
+  echo "rime-cloud: would update $DEST"
+  exit 0
+fi
+
+tmp="$(mktemp -d /tmp/rime-cloud-update.XXXXXX)"
+trap 'rm -rf "$tmp"' EXIT
+
+curl -fsSL "https://github.com/xiaobili/rime-cloud/archive/$sha.tar.gz" -o "$tmp/source.tar.gz"
+tar -xzf "$tmp/source.tar.gz" -C "$tmp"
+
+src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'rime-cloud-*' | head -n 1)"
+if [[ -z "$src" || ! -f "$src/lua/cloud_input.lua" || ! -d "$src/lua/cloud_input" ]]; then
+  echo "error: downloaded archive does not contain the expected Lua plugin" >&2
+  exit 1
+fi
+
+mkdir -p "$tmp/stage"
+cp -a "$src/lua/cloud_input.lua" "$tmp/stage/"
+cp -a "$src/lua/cloud_input" "$tmp/stage/"
+cp -a "$src/LICENSE" "$tmp/stage/cloud_input/LICENSE"
+
+rm -rf "$DEST/cloud_input" "$DEST/cloud_input.lua"
+mkdir -p "$DEST"
+cp -a "$tmp/stage/." "$DEST/"
+
+echo "rime-cloud: updated vendored plugin to $sha"
+echo "rime-cloud: review rime_ice.custom.yaml if upstream changed its config contract"

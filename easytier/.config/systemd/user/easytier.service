@@ -1,0 +1,16 @@
+[Unit]
+Description=EasyTier P2P VPN (user mode, no TUN)
+Documentation=https://easytier.cn/guide/network/config-file.html
+# EasyTier 自己会重试连接，因此不强行依赖 network-online.target。
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+Type=simple
+# rpc_portal 是进程级参数；v2.6.4 写在 TOML 中会被忽略。
+ExecStart=%h/.local/bin/easytier-core -c %h/.config/easytier/config.toml --rpc-portal 127.0.0.1:15888
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

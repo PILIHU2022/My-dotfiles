@@ -1,0 +1,27 @@
+patch:
+  # 启用一些未默认启用的Lua功能
+  "engine/processors/+":
+    - lua_processor@*cold_word_drop.processor
+  "engine/filters/+":
+    - lua_filter@*cold_word_drop.filter
+    - lua_filter@*en_spacer
+  # >>> rime-cloud managed block (do not edit inside) >>>
+  engine/processors/@next: lua_processor@*cloud_input*processor
+  engine/translators/@next: lua_translator@*cloud_input*translator
+  engine/filters/@next: lua_filter@*cloud_input*filter
+  cloud_input:
+    provider: auto
+    auto_hotword: true
+    auto_completion: true
+    auto_wait_ms: 160
+    weak_quality: 1.8
+    wait_min_length: 4
+    max_auto_waits: 2
+    prefetch: true
+    warmup: true
+    auto_known: false
+    timeout_ms: 1200
+    # 搜狗域名在部分网络会被污染；插件默认直连以下公开 IP。
+    # 设为 "" 使用系统 DNS，设为 "doh" 走 Cloudflare DoH。
+    # sogou_ips: "129.226.102.244,129.226.103.145"
+  # <<< rime-cloud managed block <<<

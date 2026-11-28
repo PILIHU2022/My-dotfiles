@@ -1,0 +1,49 @@
+# EasyTier v2.6.x 配置示例。
+#
+# 使用方法：
+#   1. 复制为 ~/.config/easytier/config.toml
+#   2. 把 CHANGE_ME_* 替换成自己的值；同一网络的所有节点必须一致
+#   3. systemctl --user restart easytier.service
+#
+# 注意：network_secret 就是虚拟网络的密码，不要提交到 Git。
+
+instance_name = "easytier-node"
+hostname = "example-node"
+
+# DHCP 适合“不想自己管地址”的场景；固定地址更适合排查和做端口转发。
+dhcp = false
+
+# 本节点在虚拟网络中的地址。同网段的其他节点依次使用 .2、.3……
+# 如果 10.144.144.0/24 与你的局域网冲突，可整体换成 10.145.145.0/24 等。
+ipv4 = "10.144.144.1"
+
+# 监听本机端口，供其他节点直连或打洞。只在本机使用时也可以删掉。
+listeners = [
+    "tcp://0.0.0.0:11010",
+    "udp://0.0.0.0:11010",
+]
+
+exit_nodes = []
+
+# 公共共享节点只负责牵线和中继。换成自己搭建的共享节点或固定公网节点更可控。
+[[peer]]
+uri = "tcp://225284.xyz:11010"
+
+[[peer]]
+uri = "tcp://183.230.36.171:11010"
+
+[network_identity]
+network_name = "CHANGE_ME_NETWORK_NAME"
+network_secret = "CHANGE_ME_RANDOM_SECRET"
+
+[flags]
+default_protocol = "tcp"
+enable_encryption = true
+enable_ipv6 = true
+mtu = 1380
+latency_first = false
+enable_exit_node = false
+
+# 用户级 systemd 服务没有 CAP_NET_ADMIN，不能创建 TUN 设备，因此用无 TUN 模式。
+# 以 root 安装为系统服务后可改成 false，获得常规的虚拟网卡访问能力。
+no_tun = true

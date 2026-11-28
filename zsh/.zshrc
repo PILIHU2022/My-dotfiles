@@ -60,7 +60,6 @@ alias shn='shutdown -h now'
 alias gc='git clone'
 alias gp='git push origin main'
 alias gs='git status'
-alias cat='bat'
 alias ls="eza -a"
 alias fastfetchm='fastfetch --config ~/.config/fastfetch/config.jsonc --logo ~/.config/fastfetch/Arch-Linux-Logo.png'
 alias waybarc='waybar -c ~/.config/hypr/waybar/config.jsonc -s ~/.config/hypr/waybar/style/style-dark.css'

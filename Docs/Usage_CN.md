@@ -66,7 +66,7 @@ sudo pacman -S mako waybar-git
 # 输入法相关
 
 ~~输入法应该装了吧，那就不用我说了~~
-本仓库使用Fcitx5作为输入法，使用`fcitx5-rime`作为输入框架。使用`rime-ice`作为`rime`的输入方案，在`custom_phrases.txt`中设置了自定义短语，更多信息请前往`.local`查看
+本仓库使用 Fcitx5 作为输入法，使用 `fcitx5-rime` 作为输入框架，以 `rime-ice` 作为 Rime 输入方案，并在 `rime/.local/share/fcitx5/rime/custom_phrase.txt` 中维护自定义短语。云拼音的 Stow 部署与配置见 [rime-cloud.md](../docs/rime-cloud.md)。
 
 # Hyprland
 

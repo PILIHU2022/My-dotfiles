@@ -558,6 +558,11 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
+-- DMS/Quickshell layer surfaces: 不在合成器里 tween DMS 的 bar/popup 移动
+-- （只补层动画规则，不引入 DMS 生成的 gaps/layout/input 配置）
+hl.layer_rule({ match = { namespace = "^(quickshell)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^dms:.*" }, no_anim = true })
+
 -- Hyprland-run windowrule
 hl.window_rule({
   name = "move-hyprland-run",
@@ -573,3 +578,9 @@ hl.window_rule({
   match = { title = "通知历史" },
   float = true,
 })
+
+-- DMS Include Configs
+require("dms.windowrules")
+require("dms.binds")
+require("dms.binds-user")
+require("dms.input")

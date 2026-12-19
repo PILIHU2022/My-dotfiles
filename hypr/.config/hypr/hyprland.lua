@@ -550,6 +550,22 @@ hl.window_rule({
   float = true,
 })
 
+-- Fcitx5 XWayland 输入法候选/预编辑窗（class=fcitx）是独立窗口。
+-- 不设规则时 Hyprland 会给它叠加窗口边框、阴影和动画；候选栏的额外描边即由此而来。
+-- 只关闭合成器装饰，不改 Fcitx5 自身主题。
+hl.window_rule({
+  name = "fcitx-popup-no-decoration",
+  match = { class = "^fcitx$", xwayland = true },
+  float = true,
+  no_focus = true,
+  no_initial_focus = true,
+  no_anim = true,
+  border_size = 0,
+  no_shadow = true,
+  no_blur = true,
+  rounding = 0,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",
